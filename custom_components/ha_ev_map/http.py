@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import aiohttp
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -17,6 +18,7 @@ def _location_heading(attributes: dict) -> float | None:
             continue
         return heading % 360
     return None
+
 
 LOCATION_DOMAINS = ("device_tracker", "person", "zone")
 
@@ -72,6 +74,9 @@ class EVMapStationsView(HomeAssistantView):
             stations = await search_ev_stations_nearby(
                 session, api_key, lat, lon, radius_meters=radius
             )
+        except aiohttp.ClientResponseError as exc:
+            # str(exc) holds the request URL, and the TomTom key is in its query
+            return self.json_message(f"TomTom search error {exc.status}", 502)
         except Exception as exc:  # noqa: BLE001
             return self.json_message(str(exc), 500)
 

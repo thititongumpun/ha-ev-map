@@ -32,7 +32,7 @@ Home Assistant HTTP layer
             └─ normalises → EVStation[]  (id, name, address, lat, lon, connectors, distanceKm)
 ```
 
-The TomTom API key never reaches the browser — it lives in the HA config entry (stored by `config_flow.py`).
+The TomTom API key lives in the HA config entry (stored by `config_flow.py`). Search and routing use it server-side. The card also gets it from `EVMapConfigView` (`/api/ha_ev_map/config`) for map styles, tiles and traffic, so any logged-in HA user can read it. Never put it in error messages.
 
 ### Key files
 

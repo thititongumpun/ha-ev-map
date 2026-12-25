@@ -1,6 +1,6 @@
 # ha-ev-map
 
-A HACS integration for Home Assistant that shows EV charging stations near a configured location entity on an interactive MapLibre map. The TomTom API key stays server-side inside HA — it never reaches the browser.
+A HACS integration for Home Assistant that shows EV charging stations near a configured location entity on an interactive MapLibre map. Searches run inside HA; map tiles load straight from TomTom ([who can see the API key](#who-can-see-the-tomtom-key)).
 
 ## Requirements
 
@@ -195,4 +195,6 @@ vite.config.ts                 ← builds card as IIFE into www/
 
 All endpoints require HA authentication (`requires_auth = True`). The card uses `hass.callApi()` which handles bearer tokens automatically.
 
-The TomTom API key never reaches the browser — it lives in the HA config entry.
+### Who can see the TomTom key
+
+Search and routing calls to TomTom go through Home Assistant. The map tiles, map styles and traffic layer load straight from TomTom, so the card gets the API key from `GET /api/ha_ev_map/config`: anyone who can log in to your Home Assistant can read it. Use a separate TomTom key for this card.

@@ -795,6 +795,8 @@ class EVMapCard extends HTMLElement {
   private _lastRenderedCenter: { lat: number; lon: number } | null = null
   private _fetching = false
   private _currentStations: EVStation[] = []
+  /** The response on the map now; the 30 s refresh must not rebuild it, that closes an open popup. */
+  private _renderedData: StationsResponse | null = null
 
   private static _cachedData: StationsResponse | null = null
   private static _lastCenter: { lat: number; lon: number } | null = null
@@ -964,6 +966,7 @@ class EVMapCard extends HTMLElement {
     this._lastRenderedCenter = null
     this._fetching = false
     this._currentStations = []
+    this._renderedData = null
     document.removeEventListener('fullscreenchange', this._fullscreenChangeHandler)
     this._root.replaceChildren()
   }
@@ -1340,31 +1343,39 @@ class EVMapCard extends HTMLElement {
       const lat = state?.attributes?.latitude
       const lon = state?.attributes?.longitude
       if (lat !== undefined && lon !== undefined && this._positionUnchanged(lat, lon)) {
-        this._renderStations(EVMapCard._cachedData)
+        this._showStations(EVMapCard._cachedData)
         return
       }
     }
 
     this._fetching = true
+    const entity = this._activeEntity
     try {
       const q = this._entityQuery()
       const data: StationsResponse = await this._hass.callApi('GET', 'ha_ev_map/stations' + (q ? `?${q}` : ''))
+      if (entity !== this._activeEntity) return // another car was picked meanwhile; finally asks again
       EVMapCard._cachedData = data
       EVMapCard._lastCenter = { lat: data.center.latitude, lon: data.center.longitude }
       EVMapCard._lastEntityId = data.center.entityId
-      EVMapCard._lastConfigEntity = this._activeEntity
-      this._renderStations(data)
+      EVMapCard._lastConfigEntity = entity
+      this._showStations(data)
     } catch {
       // map stays visible if request fails
     } finally {
       this._fetching = false
+      if (entity !== this._activeEntity) this._fetchAndUpdate()
     }
+  }
+
+  private _showStations(data: StationsResponse) {
+    if (JSON.stringify(data) !== JSON.stringify(this._renderedData)) this._renderStations(data)
   }
 
   private _renderStations(data: StationsResponse) {
     if (!this._map) return
 
     this._clearStationMarkers()
+    this._renderedData = data
 
     const { latitude, longitude, heading } = data.center
 

@@ -9,7 +9,7 @@ yarn build      # bundle src/ev-map-card.ts → custom_components/ha_ev_map/www/
 yarn dev        # vite dev server (for card development only)
 ```
 
-No test framework is configured. Before submitting changes run `yarn build` and confirm it exits cleanly.
+Tests: `yarn test` for the card's refresh logic, `pytest` for the endpoints (needs `pytest-homeassistant[bluetooth]`). Before submitting changes run `yarn build` and commit the bundle; CI checks that it matches `src/`.
 
 ## Architecture
 

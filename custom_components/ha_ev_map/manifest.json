@@ -11,5 +11,5 @@
   "documentation": "https://github.com/thititongumpun/ha-ev-map",
   "iot_class": "cloud_polling",
   "requirements": [],
-  "version": "0.5.2"
+  "version": "0.5.3"
 }
